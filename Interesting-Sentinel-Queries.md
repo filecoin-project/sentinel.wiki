@@ -1,4 +1,4 @@
-## Block Height Expected Now
+## Block Height Expected Now (v0.3.2+)
 ```sql
 SELECT ((EXTRACT(EPOCH FROM now())::INTEGER - block_headers.timestamp) / 30)::INTEGER
 FROM block_headers
@@ -6,7 +6,7 @@ WHERE block_headers.height = 0
 LIMIT 1;
 ```
 
-## Parent Base Fee of last 100 Blocks
+## Parent Base Fee of last 100 Blocks (v0.3.2+)
 ```sql
 SELECT
 	height,
@@ -17,8 +17,7 @@ ORDER BY 1 DESC
 LIMIT 100;
 ```
 
-
-## Gas Exhausted Percentage per Height
+## Gas Exhausted Percentage per Height (v0.3.2+)
 Messages with `exit_code = 7` indicate when gas has been exhausted and the message could not be applied.
 
 ```sql
@@ -39,3 +38,75 @@ FROM gas_exhausted
 WHERE
 	failed > 0;
 ```
+
+## Heights w Multiple Parent State Roots (v0.3.2+)
+Indicative of a reorg which was processed at these heights.
+```sql
+WITH height_counts AS (
+	SELECT
+		b.height,
+		b.parent_state_root,
+		count(*)
+	FROM block_headers b
+	GROUP BY 1,2
+), height_forks AS (
+	SELECT
+		hc.height,
+		count(hc.parent_state_root) AS state_roots_at_this_height
+	FROM height_counts hc
+	GROUP BY 1
+)
+SELECT
+	b.height,
+	b.parent_state_root
+FROM height_forks hf
+LEFT JOIN block_headers b ON hf.height = b.height
+WHERE hf.state_roots_at_this_height > 1
+GROUP BY 1, 2
+ORDER BY 1 DESC
+```
+
+## Min/Max/Avg Messages Sizes per Height (v0.3.2+)
+```sql
+WITH message_sizes AS (
+	SELECT 
+		b.height,
+		m.size_bytes AS "message_bytes"
+	FROM "messages" m
+	JOIN "block_messages" bm ON m.cid = bm.message
+	JOIN "block_headers" b ON b.cid = bm.block
+)
+SELECT
+  height,
+  min(message_bytes) AS "Minimum",
+  avg(message_bytes) AS "Average",
+  max(message_bytes) AS "Maximum"
+FROM "message_sizes"
+GROUP BY 1 
+ORDER BY 1 desc;
+```
+
+## Histogram of Blocks per Tipset (v0.3.2+)
+```sql
+WITH counts AS (
+	SELECT
+		height,
+		count(*)
+	FROM
+		block_headers
+	GROUP BY
+		1
+)
+SELECT
+	histogram (count,
+		1,
+		19,
+		20)
+FROM
+	counts;
+```
+Result example:
+`{0,224,476,693,718,621,454,241,125,60,0,28,7,2,2,0,0,0,0,0,0,0}`
+
+This query and result is not very intuitive. This result indicates each bucket starting from values below the minimum (`1`), then all buckets between minimum (`1`) and maximum (`19`) inclusive in steps (`20`) number of buckets. So this result shows the 0th index containing the value `0` indicating there are no tipsets with zero block (you can't count the absence of blocks and we don't indicate a zero amount for null rounds). Then, each index after should represent the next bucket, up to the last value which indicates all values which are above the maxiumum. So 476 tipsets had 2 blocks in it, because the 2nd index (which is the bucket for all counts that had 2 blocks in the tipset) in the result shows the value `476`.
+
