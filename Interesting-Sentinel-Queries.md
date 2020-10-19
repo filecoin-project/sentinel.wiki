@@ -110,3 +110,19 @@ Result example:
 
 This query and result is not very intuitive. This result indicates each bucket starting from values below the minimum (`1`), then all buckets between minimum (`1`) and maximum (`19`) inclusive in steps (`20`) number of buckets. So this result shows the 0th index containing the value `0` indicating there are no tipsets with zero block (you can't count the absence of blocks and we don't indicate a zero amount for null rounds). Then, each index after should represent the next bucket, up to the last value which indicates all values which are above the maxiumum. So 476 tipsets had 2 blocks in it, because the 2nd index (which is the bucket for all counts that had 2 blocks in the tipset) in the result shows the value `476`.
 
+## Histogram of WinCounts per Tipset (v0.3.2+)
+```sql
+WITH tipset_counts AS (
+	select
+		height,
+		sum(win_count)
+	FROM block_headers
+	group by 1
+	order by 1
+)
+select histogram(sum, 1, 20, 19) from tipset_counts;
+```
+Result example:
+`{1,14501,23119,29109,28899,24009,17108,10368,5682,2641,1229,517,187,59,21,8,3,1,1,0,0}`
+
+0th index is all tipsets with 0 wincount (genesis). The nth index represents n WinCounts found.
