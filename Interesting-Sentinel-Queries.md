@@ -1,4 +1,5 @@
 ## Table of Contents
+- [Block Height expected Now (v0.3.2+)](#block-height-expected-now-v032)
 - [Heaviest Chain omitting orphaned blocks and forks (v0.3.2+)](#heaviest-chain-omitting-orphaned-blocks-and-forks-v032)
 - [Parent Base Fee of last 100 blocks (v0.3.2+)](#parent-base-fee-of-last-100-blocks-v032)
 - [Gas Exhausted Percentage per Height (v0.3.2+)](#gas-exhausted-percentage-per-height-v032)
