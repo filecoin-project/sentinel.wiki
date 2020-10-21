@@ -1,3 +1,12 @@
+## Table of Contents
+- [Heaviest Chain omitting orphaned blocks and forks (v0.3.2+)](#heaviest-chain-omitting-orphaned-blocks-and-forks-v032)
+- [Parent Base Fee of last 100 blocks (v0.3.2+)](#parent-base-fee-of-last-100-blocks-v032)
+- [Gas Exhausted Percentage per Height (v0.3.2+)](#gas-exhausted-percentage-per-height-v032)
+- [Heights with Multiple Parent State Roots (v0.3.2+)](#heights-w-multiple-parent-state-roots-v032)
+- [Min/Max/Avg Messages Sizes per Height (v0.3.2+)](#minmaxavg-messages-sizes-per-height-v032)
+- [Histogram of Blocks per Tipset (v0.3.2+)](#histogram-of-blocks-per-tipset-v032)
+- [Histogram of WinCounts per Tipset (v0.3.2+)](#histogram-of-wincounts-per-tipset-v032)
+
 ## Block Height Expected Now (v0.3.2+)
 ```sql
 SELECT ((EXTRACT(EPOCH FROM now())::INTEGER - block_headers.timestamp) / 30)::INTEGER
