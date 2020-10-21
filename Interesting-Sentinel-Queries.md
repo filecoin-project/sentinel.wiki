@@ -6,6 +6,39 @@ WHERE block_headers.height = 0
 LIMIT 1;
 ```
 
+## Heaviest Chain omitting orphaned blocks and forks (v0.3.2+)
+
+Requires that the full chain has been indexed (via Visor's Historical indexer). If there are gaps, this recursive walk will stop at the first break in the chain walking backward from chainhead. You can verify the full state of this view by changing your `select * ...` at the end to be `select min(height), max(height) ...`.
+
+Note: This query is expensive and will (soon) be provided as a proper view so as to make queries against it a little easier and cheaper.
+```sql
+-- build up heaviest chain starting from head and walk backward (expensive)
+WITH RECURSIVE heaviest_chain AS (
+	SELECT
+		b.cid,
+		b.height,
+		b.miner,
+		b.timestamp,
+		b.parent_state_root,
+		b.win_count
+	FROM block_headers b
+        -- This selects the latest head as the largest height and parent_weight (order by height desc, parent_weight desc)
+	WHERE b.parent_state_root = (select parent_state_root from block_headers order by height desc, parent_weight desc limit 1)
+	UNION
+	SELECT
+		p.cid,
+		p.height,
+		p.miner,
+		p.timestamp,
+		p.parent_state_root,
+		p.win_count
+	FROM block_headers p
+	INNER JOIN block_parents pb ON p.cid = pb.parent
+	INNER JOIN heaviest_chain c ON c.cid = pb.block 
+-- here you can join or perform additional queries on top of this temporary table
+) select * from heaviest_chain limit 1;
+```
+
 ## Parent Base Fee of last 100 Blocks (v0.3.2+)
 ```sql
 SELECT
