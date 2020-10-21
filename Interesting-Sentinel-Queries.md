@@ -126,3 +126,16 @@ Result example:
 `{1,14501,23119,29109,28899,24009,17108,10368,5682,2641,1229,517,187,59,21,8,3,1,1,0,0}`
 
 0th index is all tipsets with 0 wincount (genesis). The nth index represents n WinCounts found.
+
+### Insight on Wincount Analysis
+`block_headers` tracks `win_count` of each block found by the nodewhich Visor is following. For example, if you wanted to see which heights had `win_count`s less than or equal to 3 (limited to 100 heights, just to make the query a little cheaper to return):
+
+```sql
+select height, sum(win_count) as "sum_count" from block_headers group by height order by height desc limit 100;
+```
+
+Which will give you win_counts per height, then you could filter on sum. If you want to do it all in SQL, you could use CTEs (which are temporary tables that can be further queried (as you can't apply filters on aggregates,like sum, directly)):
+```sql
+with sum_counts as (select height, sum(win_count) as "sum_count" from block_headers group by height order by height desc limit 100)
+select * from sum_counts where sum_count <= 3;
+```
