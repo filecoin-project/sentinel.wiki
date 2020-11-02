@@ -1,3 +1,5 @@
+> Explore the Sentinel data with Grafana or a DB Client
+
 Use [**Grafana Explore**](https://protocollabs.grafana.net/explore) for one-off queries and explorations over the data.
 
 https://protocollabs.grafana.net/explore
