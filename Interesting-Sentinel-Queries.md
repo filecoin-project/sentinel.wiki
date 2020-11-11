@@ -3,6 +3,7 @@
 - [Heaviest Chain omitting orphaned blocks and forks (v0.3.2+)](#heaviest-chain-omitting-orphaned-blocks-and-forks-v032)
 - [Parent Base Fee of last 100 blocks (v0.3.2+)](#parent-base-fee-of-last-100-blocks-v032)
 - [Gas Exhausted Percentage per Height (v0.3.2+)](#gas-exhausted-percentage-per-height-v032)
+- [Gas Outputs over Time (v0.4+)](#gas-outputs-over-time-v04)
 - [Heights with Multiple Parent State Roots (v0.3.2+)](#heights-w-multiple-parent-state-roots-v032)
 - [Min/Max/Avg Messages Sizes per Height (v0.3.2+)](#minmaxavg-messages-sizes-per-height-v032)
 - [Histogram of Blocks per Tipset (v0.3.2+)](#histogram-of-blocks-per-tipset-v032)
@@ -80,6 +81,28 @@ SELECT *
 FROM gas_exhausted
 WHERE
 	failed > 0;
+```
+
+## Gas Outputs over Time (v0.4+)
+Gas Outputs for all messages included and executed in a block.
+
+```sql
+SELECT
+	to_timestamp("b"."timestamp") AS "time",
+	sum(m.gas_burned::numeric) as "gas_burned",
+	sum(m.base_fee_burn::numeric) as "base_fee_burned",
+	sum(m.over_estimation_burn::numeric) as "over_estimation_burned",
+	sum(m.gas_refund::numeric) as "gas_refunded",
+	sum(m.refund::numeric) as "refunded"
+FROM "derived_gas_outputs" m
+JOIN "block_messages" bm ON m.cid = bm.message
+JOIN "block_headers" b ON bm.block = b.cid
+-- WHERE
+--    b.timestamp between FROM_UNIX_EPOCH and TO_UNIX_EPOCH
+GROUP BY 1
+ORDER BY 1
+-- limit 100
+;
 ```
 
 ## Heights w Multiple Parent State Roots (v0.3.2+)
