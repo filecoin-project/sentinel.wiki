@@ -242,3 +242,18 @@ join power_actor_claims using (height, miner_id)
 order by 1, 2, 4 desc, 6 desc
 ;
 ```
+
+<details>
+<summary>Example result:</summary>
+
+```
+year,month,miner_id,raw_bytes,raw_bytes_pretty,qa_bytes,qa_bytes_pretty,height,state_root
+2020,10,f02770,49717957302943744,45218 TB,49717957302943744,45218 TB,196067,bafy2bzacecxdxrbsexwwjcqj3r2yckeqbb4s7w25dq4dvalip75tmwvrh6q5s
+2020,10,f01248,49644186944667648,45151 TB,49644186944667648,45151 TB,193881,bafy2bzacedqxmwqf3zx5etnlose6ivbvxfvvgczlnsgchtf7ifsv4cwr6azcy
+2020,10,f01782,30485437348839424,27726 TB,30485437348839424,27726 TB,196045,bafy2bzaceba3zaqde33qc4z3yrmgsmts3evqhbff25htfgnhl2ho4oniiei54
+2020,10,f09037,26996996191551488,24554 TB,26996996191551488,24554 TB,196057,bafy2bzacedhmyd4t5mm4gx4ovdt6puuvatv5fu3etqqpkvfeng2scnbmkxm7w
+2020,10,f01235,22958661781422080,20881 TB,22958661781422080,20881 TB,195933,bafy2bzaceaynche2vu425ypllnlmciw3fcl72jbla7k742n3lzejpmk3xbova
+2020,10,f02775,22775421296705536,20714 TB,22775421296705536,20714 TB,138721,bafy2bzaceam6x2tytn5hskbb6pfnodweeda6t4u5mmztw7mstilfboongkhlw
+```
+
+</details>
