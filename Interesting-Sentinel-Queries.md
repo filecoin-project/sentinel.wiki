@@ -8,6 +8,7 @@
 - [Min/Max/Avg Messages Sizes per Height (v0.3.2+)](#minmaxavg-messages-sizes-per-height-v032)
 - [Histogram of Blocks per Tipset (v0.3.2+)](#histogram-of-blocks-per-tipset-v032)
 - [Histogram of WinCounts per Tipset (v0.3.2+)](#histogram-of-wincounts-per-tipset-v032)
+- [Last Raw/QA Power per Miner per Month (v0.4+)](#last-rawqa-power-per-miner-per-month-v04)
 
 ## Block Height Expected Now (v0.3.2+)
 ```sql
@@ -204,4 +205,40 @@ Which will give you win_counts per height, then you could filter on sum. If you 
 ```sql
 with sum_counts as (select height, sum(win_count) as "sum_count" from block_headers group by height order by height desc limit 100)
 select * from sum_counts where sum_count <= 3;
+```
+
+### Last Raw/QA Power per Miner per Month (v0.4+)
+
+```sql
+with
+--  height converted for parsed_times
+p as (
+	select to_timestamp(height_to_unix(height)) as t, height, miner_id
+	from power_actor_claims
+), 
+-- get latest height reported within each month per miner
+l as (
+	select 
+		max(height) as height,
+		extract('year' from p.t) as year, 
+		extract('month' from p.t) as month,
+		p.miner_id
+	from p
+	group by 2, 3, 4
+)
+-- join latest heights per miner to get sorted powers
+select 
+	year,
+	month,
+	miner_id,
+	raw_byte_power::numeric as raw_bytes,
+	pg_size_pretty(raw_byte_power::numeric) as raw_bytes_pretty,
+	quality_adj_power::numeric as qa_bytes,
+	pg_size_pretty(quality_adj_power::numeric) as qa_bytes_pretty,
+	height,
+	state_root
+from l
+join power_actor_claims using (height, miner_id)
+order by 1, 2, 4 desc, 6 desc
+;
 ```
