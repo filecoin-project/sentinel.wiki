@@ -9,6 +9,7 @@
 - [Histogram of Blocks per Tipset (v0.3.2+)](#histogram-of-blocks-per-tipset-v032)
 - [Histogram of WinCounts per Tipset (v0.3.2+)](#histogram-of-wincounts-per-tipset-v032)
 - [Last Raw/QA Power per Miner per Month (v0.4+)](#last-rawqa-power-per-miner-per-month-v04)
+- [Heatmap of Lotus Block Validation durations (v0.4+)](#heatmap-of-lotus-block-validation-durations-v04)
 
 ## Block Height Expected Now (v0.3.2+)
 ```sql
@@ -257,3 +258,42 @@ year,month,miner_id,raw_bytes,raw_bytes_pretty,qa_bytes,qa_bytes_pretty,height,s
 ```
 
 </details>
+
+
+## Heatmap of Lotus Block Validation durations (v0.4+)
+
+Suitable format for rendering as a heatnmap within Grafana. Magnitudes indicate count of new events in each bucket over the past time interval.
+
+```sql
+SELECT
+  "time",
+  "20" - LAG("20") OVER (ORDER BY "time") AS "20",
+  "25" - LAG("25") OVER (ORDER BY "time") - ("20" - LAG("20") OVER (ORDER BY "time")) AS "25",
+  "30" - LAG("30") OVER (ORDER BY "time") - ("25" - LAG("25") OVER (ORDER BY "time")) AS "30",
+  "40" - LAG("40") OVER (ORDER BY "time") - ("30" - LAG("30") OVER (ORDER BY "time")) AS "40",
+  "50" - LAG("50") OVER (ORDER BY "time") - ("40" - LAG("40") OVER (ORDER BY "time")) AS "50",
+  "65" - LAG("65") OVER (ORDER BY "time") - ("50" - LAG("50") OVER (ORDER BY "time")) AS "65",
+  "80" - LAG("80") OVER (ORDER BY "time") - ("65" - LAG("65") OVER (ORDER BY "time")) AS "80",
+  "100" - LAG("100") OVER (ORDER BY "time") - ("80" - LAG("80") OVER (ORDER BY "time")) AS "100",
+  "130" - LAG("130") OVER (ORDER BY "time") - ("100" - LAG("100") OVER (ORDER BY "time")) AS "130",
+  "160" - LAG("160") OVER (ORDER BY "time") - ("130" - LAG("130") OVER (ORDER BY "time")) AS "160",
+  "200" - LAG("200") OVER (ORDER BY "time") - ("160" - LAG("160") OVER (ORDER BY "time")) AS "200",
+  "250" - LAG("250") OVER (ORDER BY "time") - ("200" - LAG("200") OVER (ORDER BY "time")) AS "250",
+  "300" - LAG("300") OVER (ORDER BY "time") - ("250" - LAG("250") OVER (ORDER BY "time")) AS "300",
+  "400" - LAG("400") OVER (ORDER BY "time") - ("300" - LAG("300") OVER (ORDER BY "time")) AS "400",
+  "500" - LAG("500") OVER (ORDER BY "time") - ("400" - LAG("400") OVER (ORDER BY "time")) AS "500",
+  "650" - LAG("650") OVER (ORDER BY "time") - ("500" - LAG("500") OVER (ORDER BY "time")) AS "650",
+  "800" - LAG("800") OVER (ORDER BY "time") - ("650" - LAG("650") OVER (ORDER BY "time")) AS "800",
+  "1000" - LAG("1000") OVER (ORDER BY "time") - ("800" - LAG("800") OVER (ORDER BY "time")) AS "1000",
+  "2000" - LAG("2000") OVER (ORDER BY "time") - ("1000" - LAG("1000") OVER (ORDER BY "time")) AS "2000",
+  "5000" - LAG("5000") OVER (ORDER BY "time") - ("2000" - LAG("2000") OVER (ORDER BY "time")) AS "5000",
+  "10000" - LAG("10000") OVER (ORDER BY "time") - ("5000" - LAG("5000") OVER (ORDER BY "time")) AS "10000",
+  "20000" - LAG("20000") OVER (ORDER BY "time") - ("10000" - LAG("10000") OVER (ORDER BY "time")) AS "20000",
+  "50000" - LAG("50000") OVER (ORDER BY "time") - ("20000" - LAG("20000") OVER (ORDER BY "time")) AS "50000",
+  "100000" - LAG("100000") OVER (ORDER BY "time") - ("50000" - LAG("50000") OVER (ORDER BY "time")) AS "100000"
+FROM lotus_block_validation_ms
+WHERE
+  "time" BETWEEN '2021-03-05T19:48:33.954Z' AND '2021-03-05T20:03:33.954Z'
+ORDER BY 1
+;
+```
